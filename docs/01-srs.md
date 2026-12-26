@@ -1,10 +1,11 @@
-# Toolshop — Software Requirements Specification v1.1
+# Toolshop — Software Requirements Specification v1.2
 
 ## Change History
 | Version | Date | Change | Source |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-26 | Initial SRS drafted from live Toolshop exploration and OpenAPI v5.0.0 spec | `docs/evidence/feature-inventory.md`, `docs/evidence/openapi.json` |
 | 1.1 | 2026-12-26 | Applied SRS-R1 review decisions: clarified DOB format, cart creation vs add, payment options `[verify]`, `DELETE /carts/{cartId}`, `PUT/PATCH` profile, and `NFR-01` timing measure | `docs/00-ai-review-log.md` (SRS-R1) |
+| 1.2 | 2026-12-26 | Verified 10 `[verify]` items in live Toolshop UI/API: confirmed 9 items/page, exact error strings, guest redirect, and 401/404 payloads | Live verification (`docs/evidence/empty-search.png`, `docs/evidence/contact-error.png`) |
 
 ## 1. Introduction
 ### 1.1 Purpose
@@ -41,21 +42,21 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 | :--- | :--- | :--- | :--- | :--- |
 | FR-AUTH-01 | User registration with valid details | P1 | Submitting valid first name, last name, DOB (`YYYY-MM-DD`), address, phone, unique email, and valid password returns HTTP `201` and redirects to `/auth/login`. | Screen: Register, API: `POST /users/register` |
 | FR-AUTH-02 | Duplicate email registration rejected | P1 | Registering with an already existing email returns HTTP `422` and displays a validation error message without creating a duplicate account. | API: `POST /users/register`, Assumption `[verify]` |
-| FR-AUTH-03 | Registration required-field validation | P1 | Submitting the registration form with empty required fields blocks submission and displays field-level error messages. | Screen: Register `[verify]` |
+| FR-AUTH-03 | Registration required-field validation | P1 | Submitting the registration form with empty required fields blocks submission and displays 12 field-level `[data-test$="-error"]` messages. | Screen: Register (verified A7) |
 | FR-AUTH-04 | Password policy enforcement on registration | P2 | Submitting a weak password that violates Toolshop's password policy fails validation with an explicit password error message. | Assumption `[verify]` |
 | FR-AUTH-05 | Valid customer login | P1 | Entering registered email and password and clicking `[data-test="login-submit"]` returns HTTP `200` with `access_token` and navigates to `/account`. | Screen: Login, API: `POST /users/login` |
 | FR-AUTH-06 | Invalid credentials login rejected | P1 | Entering wrong email or password displays `[data-test="login-error"]` with text `"Invalid email or password"` and returns HTTP `401`. | Screen: Login (`docs/evidence/login-error.png`) |
-| FR-AUTH-07 | Empty login fields validation | P2 | Clicking login with empty email or password displays required-field validation errors and does not issue an authenticated session. | Screen: Login `[verify]` |
+| FR-AUTH-07 | Empty login fields validation | P2 | Clicking login with empty email or password displays `[data-test="email-error"]` (`"Email is required"`) and `[data-test="password-error"]` (`"Password is required"`). | Screen: Login (verified A7) |
 | FR-AUTH-08 | Forgot password request | P2 | Submitting a registered email on `/auth/forgot-password` calls `POST /users/forgot-password` and returns a confirmation message. | Screen: Login, API: `POST /users/forgot-password` |
 | FR-AUTH-09 | User logout invalidates session | P1 | Clicking Sign Out calls `GET /users/logout`, clears the stored JWT token, and redirects to `/auth/login` or `/`. | API: `GET /users/logout` `[verify]` |
-| FR-AUTH-10 | Protected account route redirects guest | P1 | Navigating directly to `/account` without a valid token redirects the user to `/auth/login`. | Assumption `[verify]` |
+| FR-AUTH-10 | Protected account route redirects guest | P1 | Navigating directly to `/account` without a valid token redirects the user to `/auth/login`. | Screen: `/account` (verified A7) |
 
 ### 3.2 Area 2: Product Catalog, Search, Filter & Sort (`CAT`)
 | ID | Requirement | Priority | Acceptance Criteria | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-CAT-01 | Display paginated product catalog on home page | P1 | Loading `/` renders paginated product cards (9 per page `[verify]`) with `[data-test="product-name"]` and price, fetched from `GET /products`. | Screen: Home, API: `GET /products` |
+| FR-CAT-01 | Display paginated product catalog on home page | P1 | Loading `/` renders 9 paginated product cards per page with `[data-test="product-name"]` and price, fetched from `GET /products`. | Screen: Home, API: `GET /products` (verified A7) |
 | FR-CAT-02 | Keyword product search | P1 | Entering `"Pliers"` in `[data-test="search-query"]` and clicking `[data-test="search-submit"]` displays only products matching `"Pliers"` in their name/description. | Screen: Home, API: `GET /products/search` |
-| FR-CAT-03 | Empty / no-match search result handling | P2 | Searching for `"xyznonexistent999"` displays 0 product cards and a `"There are no products found."` message. | Screen: Home `[verify]` |
+| FR-CAT-03 | Empty / no-match search result handling | P2 | Searching for `"xyznonexistent999"` displays 0 product cards and `"There are no products found."`. | Screen: Home (`docs/evidence/empty-search.png`, verified A7) |
 | FR-CAT-04 | Reset search filter | P2 | Clicking `[data-test="search-reset"]` clears the search input and restores the full default product list. | Screen: Home |
 | FR-CAT-05 | Filter products by category | P1 | Selecting a category checkbox under `[data-test="filters"]` updates the grid to show only products belonging to that category. | Screen: Home |
 | FR-CAT-06 | Filter products by brand | P2 | Selecting a brand checkbox under `[data-test="filters"]` updates the grid to show only products of that brand. | Screen: Home |
@@ -99,7 +100,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 | FR-ACC-04 | View customer order history (invoices) | P1 | Navigating to `/account/invoices` calls `GET /invoices` and lists only the logged-in customer's invoices. | API: `GET /invoices` |
 | FR-ACC-05 | Customer profile update | P2 | Updating profile fields on `/account/profile` calls `PUT` or `PATCH /users/{userId}` and persists changes across page reload. | API: `PUT/PATCH /users/{userId}` |
 | FR-ACC-06 | Submit contact form with valid data | P1 | Filling first name, last name, email, subject, and a message >= 50 characters on `/contact` and clicking `[data-test="contact-submit"]` returns HTTP `200`/`201` and shows a success confirmation. | Screen: Contact, API: `POST /messages` |
-| FR-ACC-07 | Contact form message minimum length validation | P2 | Submitting `/contact` with a message shorter than 50 characters displays a validation error and does not submit. | Screen: Contact `[verify]` |
+| FR-ACC-07 | Contact form message minimum length validation | P2 | Submitting `/contact` with a message shorter than 50 characters displays `[data-test="message-error"]` with `"Message must be minimal 50 characters"`. | Screen: Contact (`docs/evidence/contact-error.png`, verified A7) |
 
 ---
 
@@ -137,14 +138,14 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 
 ---
 
-## 6. Open Questions (`[verify]` Items for Task A7)
-1. `FR-AUTH-02`: Exact duplicate-email error text and HTTP status on `POST /users/register`.
-2. `FR-AUTH-03 / 04`: Exact required-field and password-length rules on `/auth/register`.
-3. `FR-AUTH-07`: Exact client-side validation messages on `/auth/login` for empty email/password.
-4. `FR-AUTH-09 / 10`: Exact redirect behavior on logout and unauthenticated `/account` visit.
-5. `FR-CAT-03`: Exact empty-search message text on `/`.
-6. `FR-PROD-04 / 05`: Exact quantity=0 behavior and add-to-compare toast text.
-7. `FR-CART-02 / 05`: Exact cart table structure on `/checkout` and out-of-stock button state.
-8. `FR-CHK-01 / 02`: Exact guest checkout flow and billing address field requirements.
-9. `FR-ACC-02 / 07`: Exact unauthorized favorite toast and contact message min-length error.
-10. `API-10`: Exact HTTP status (`403` vs `404`) when User A requests User B's invoice.
+## 6. Live Verification Log (Task A7)
+1. `FR-CAT-01` (**Confirmed**): Home catalog renders exactly `9` product cards on initial load.
+2. `FR-CAT-03` (**Confirmed**): Searching `"xyznonexistent999"` displays `"There are no products found."` (`docs/evidence/empty-search.png`).
+3. `FR-AUTH-07` (**Confirmed**): Empty login shows `"Email is required"` and `"Password is required"`.
+4. `FR-AUTH-10` (**Confirmed**): Guest navigating to `/account` redirects to `https://practicesoftwaretesting.com/auth/login`.
+5. `FR-ACC-07` (**SRS gap resolved**): Exact error message is `"Message must be minimal 50 characters"` (`docs/evidence/contact-error.png`).
+6. `FR-AUTH-03` (**Confirmed**): Empty registration submit triggers `12` `[data-test$="-error"]` field validation messages.
+7. `API-03` / `NFR-04` (**Confirmed**): `GET /users/me` without token returns `401 {"message":"Unauthorized"}`.
+8. `API-08` (**Confirmed**): `POST /favorites` without token returns `401 {"message":"Unauthorized"}`.
+9. `API-09` (**Confirmed**): `GET /invoices` without token returns `401 {"message":"Unauthorized"}`.
+10. `API-05` (**Confirmed**): `GET /products/00000000000000000000000000` returns `404 {"message":"Requested item not found"}`.

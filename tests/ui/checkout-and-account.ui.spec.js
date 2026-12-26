@@ -25,11 +25,9 @@ test.describe('Authenticated Checkout & Account UI', () => {
     await checkout.proceedStep1.click();
     await checkout.proceedStep2.click();
 
-    await checkout.street.fill('123 Testing Ave');
+    await expect(checkout.street).toHaveValue(/\S+/);
     await checkout.houseNumber.fill('10');
-    await checkout.city.fill('Austin');
-    await checkout.state.fill('Texas');
-    await checkout.postalCode.fill('78701');
+    await expect(checkout.proceedStep3).toBeEnabled();
     await checkout.proceedStep3.click();
 
     await checkout.paymentMethod.selectOption('cash-on-delivery');

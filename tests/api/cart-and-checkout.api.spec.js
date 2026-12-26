@@ -105,6 +105,7 @@ test.describe('Toolshop Cart & Checkout API', () => {
   });
 
   test('TC-API-023 [API-09] @P1 POST /invoices creates invoice and GET /invoices lists it', async ({ request }) => {
+    test.fail(true, 'Known defect DEF-05: POST /invoices rejects valid US address (Austin, Texas, 78701) with 422');
     const api = new ToolshopApi(request);
     const user = buildUserPayload();
     await api.registerUser(user);

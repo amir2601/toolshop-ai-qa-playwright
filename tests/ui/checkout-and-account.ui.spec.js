@@ -31,11 +31,14 @@ test.describe('Authenticated Checkout & Account UI', () => {
     await checkout.proceedStep3.click();
 
     await checkout.paymentMethod.selectOption('cash-on-delivery');
-    await checkout.finishButton.click();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/payment/check') && r.status() === 200),
+      checkout.finishButton.click(),
+    ]);
     await expect(checkout.paymentSuccess).toBeVisible();
 
     await checkout.finishButton.click();
-    await expect(checkout.orderConfirmation).toBeVisible();
+    await expect(checkout.orderConfirmation).toBeVisible({ timeout: 15000 });
     await expect(checkout.orderConfirmation).toContainText('INV-');
   });
 

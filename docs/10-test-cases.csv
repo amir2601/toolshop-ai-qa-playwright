@@ -1,0 +1,86 @@
+ID,SRS_ID,Technique,Priority,Type,Preconditions,Steps,Test_Data,Expected_Result
+TC-AUTH-001,FR-AUTH-01,EP,P1,UI,Guest on /auth/register,Fill all valid fields and click Register,Unique email + valid password,HTTP 201 and redirect to /auth/login
+TC-AUTH-002,FR-AUTH-02,EP,P1,UI,Existing customer email,Register again with same email,Existing email,HTTP 422 and duplicate email error displayed
+TC-AUTH-003,FR-AUTH-03,EP,P1,UI,Guest on /auth/register,Click Register with all fields empty,Empty form,12 field validation errors displayed
+TC-AUTH-004,FR-AUTH-04,BVA,P2,UI,Guest on /auth/register,Enter 5-char password and submit,Password="abc12",Password policy validation error shown
+TC-AUTH-005,FR-AUTH-04,BVA,P2,UI,Guest on /auth/register,Enter 8-char valid password and submit,Password="Test@1234",Password passes validation
+TC-AUTH-006,FR-AUTH-05,EP,P1,UI,Registered user exists,Enter valid email and password and click Login,Valid email + password,HTTP 200 with token and navigate to /account
+TC-AUTH-007,FR-AUTH-06,EP,P1,UI,Guest on /auth/login,Enter wrong password and click Login,Valid email + wrongpass123,Displays "Invalid email or password"
+TC-AUTH-008,FR-AUTH-06,EP,P1,UI,Guest on /auth/login,Enter unregistered email and click Login,invalid@example.com + wrongpass123,Displays "Invalid email or password"
+TC-AUTH-009,FR-AUTH-07,DT,P2,UI,Guest on /auth/login,Leave email empty; enter password; click Login,Email="" Password="abc",Displays "Email is required"
+TC-AUTH-010,FR-AUTH-07,DT,P2,UI,Guest on /auth/login,Enter email; leave password empty; click Login,Email="a@b.com" Password="",Displays "Password is required"
+TC-AUTH-011,FR-AUTH-07,DT,P2,UI,Guest on /auth/login,Leave both email and password empty and click Login,Email="" Password="",Displays both required field errors
+TC-AUTH-012,FR-AUTH-08,EP,P2,UI,Guest on /auth/forgot-password,Enter registered email and submit,Registered email,Confirmation message displayed
+TC-AUTH-013,FR-AUTH-09,ST,P1,UI,Customer logged in,Click Sign Out in navbar,Active session,Session cleared and redirected to /auth/login
+TC-AUTH-014,FR-AUTH-10,ST,P1,UI,Guest without token,Navigate directly to /account,No token,Redirected to /auth/login
+TC-AUTH-015,NFR-03,EP,P2,UI,Guest on /auth/login,Inspect password input type attribute,N/A,Input has type="password"
+TC-CAT-001,FR-CAT-01,EP,P1,UI,Guest on /,Open home page and wait for products,Default page 1,9 product cards rendered with name and price
+TC-CAT-002,FR-CAT-02,EP,P1,UI,Guest on /,Type "Pliers" in search and submit,q="Pliers",Only products matching Pliers displayed
+TC-CAT-003,FR-CAT-03,EP,P2,UI,Guest on /,Type nonexistent term and submit,q="xyznonexistent999",0 cards and "There are no products found."
+TC-CAT-004,FR-CAT-04,ST,P2,UI,Search active for Pliers,Click search reset button,N/A,Search cleared and 9 default products restored
+TC-CAT-005,FR-CAT-05,EP,P1,UI,Guest on /,Check a category filter checkbox,Hand Tools category,Grid updates to selected category products
+TC-CAT-006,FR-CAT-06,EP,P2,UI,Guest on /,Check a brand filter checkbox,ForgeFlex Tools brand,Grid updates to selected brand products
+TC-CAT-007,FR-CAT-07,EP,P2,UI,Guest on /,Select Price (Low - High) sort,sort="price,asc",Product prices ordered ascending
+TC-CAT-008,FR-CAT-07,EP,P2,UI,Guest on /,Select Name (Z - A) sort,sort="name,desc",Product names ordered descending
+TC-CAT-009,FR-CAT-08,EP,P2,UI,Guest on /,Click Categories -> Hand Tools,Nav link,Navigates to /category/hand-tools
+TC-CAT-010,FR-CAT-01,BVA,P2,UI,Catalog has > 9 products,Click page 2 pagination button,page=2,Displays page 2 products
+TC-PROD-001,FR-PROD-01,EP,P1,UI,Guest on /,Click first product card,First product,Product detail shows name price description CO2 badge
+TC-PROD-002,FR-PROD-02,EP,P2,UI,Product with specs,Open product detail page,Product with specs,Specs table shows spec name value and unit
+TC-PROD-003,FR-PROD-03,BVA,P1,UI,On product detail qty=1,Click decrease quantity button,qty=1,Quantity stays at minimum 1
+TC-PROD-004,FR-PROD-03,BVA,P1,UI,On product detail qty=1,Click increase then decrease,qty=1,Increments to 2 then returns to 1
+TC-PROD-005,FR-PROD-04,BVA,P2,UI,On product detail,Type 0 in quantity field,qty=0,Adding 0 quantity to cart is prevented
+TC-PROD-006,FR-PROD-04,BVA,P2,UI,On product detail,Type -1 in quantity field,qty=-1,Negative quantity rejected or reset
+TC-PROD-007,FR-PROD-05,EP,P3,UI,On product detail,Click add-to-compare,Product ID,Product added to compare list
+TC-PROD-008,FR-PROD-06,EP,P3,UI,On product detail,Scroll to related products,Product ID,Related products section displayed
+TC-CART-001,FR-CART-01,ST,P1,UI,In-stock product page,Click Add to cart,qty=1,Cart badge increments to 1 and toast appears
+TC-CART-002,FR-CART-02,EP,P1,UI,1 item in cart,Navigate to /checkout,1x product,Cart table displays name qty unit price and total
+TC-CART-003,FR-CART-03,BVA,P1,UI,Item in cart on /checkout,Update quantity to 3,qty=3,Line total and cart total equal 3x unit price
+TC-CART-004,FR-CART-04,ST,P1,UI,Item in cart on /checkout,Click remove item button,Product ID,Item removed from cart table
+TC-CART-005,FR-CART-05,EP,P2,UI,Out-of-stock product,Open out-of-stock product page,stock=0,Add to cart button disabled and Out of stock shown
+TC-CHK-001,FR-CHK-01,ST,P1,UI,Guest with item in cart,Proceed to checkout step 2,Guest session,Prompted to sign in or continue as guest
+TC-CHK-002,FR-CHK-02,DT,P1,UI,Logged in on billing step,Clear street field and click Proceed,street="",Proceed button blocked or validation shown
+TC-CHK-003,FR-CHK-03,DT,P1,UI,Valid billing address,Select Cash on Delivery and Confirm,payment="cash-on-delivery",Order succeeds and displays invoice number
+TC-CHK-004,FR-CHK-03,DT,P1,UI,Valid billing address,Select Bank Transfer with valid bank fields,Bank Transfer details,Order succeeds and displays invoice number
+TC-CHK-005,FR-CHK-04,EP,P2,API,Guest cart with 1 item,POST /invoices/guest with billing info,Guest payload,HTTP 201 with invoice_number
+TC-CHK-006,FR-CHK-05,EP,P2,API,Completed invoice exists,GET /invoices/{number}/download-pdf,Valid invoice_number,HTTP 200 PDF binary or 202 status
+TC-ACC-001,FR-ACC-01,ST,P2,UI,Logged in on product page,Click Add to favorites,Product ID,Product saved and visible on /account/favorites
+TC-ACC-002,FR-ACC-02,EP,P2,UI,Guest on product page,Click Add to favorites,No token,Unauthorized error toast displayed
+TC-ACC-003,FR-ACC-03,ST,P2,UI,Product in favorites,Click delete on /account/favorites,Favorite ID,Favorite removed from list
+TC-ACC-004,FR-ACC-04,EP,P1,UI,Customer with order,Navigate to /account/invoices,Auth session,Invoice number appears in order history table
+TC-ACC-005,FR-ACC-05,EP,P2,UI,Logged in on /account/profile,Update phone number and save,phone="5551234567",Profile update persists after reload
+TC-ACC-006,FR-ACC-06,BVA,P1,UI,Guest on /contact,Fill valid fields + 50-char message and Send,msg length=50,Success confirmation alert displayed
+TC-ACC-007,FR-ACC-07,BVA,P2,UI,Guest on /contact,Fill valid fields + 49-char message and Send,msg length=49,Displays "Message must be minimal 50 characters"
+TC-ACC-008,FR-ACC-07,BVA,P2,UI,Guest on /contact,Fill valid fields + 10-char message and Send,msg length=10,Displays "Message must be minimal 50 characters"
+TC-API-001,API-01,EP,P1,API,None,POST /users/register with valid payload,Unique user JSON,HTTP 201 with id and email
+TC-API-002,API-01,EP,P1,API,None,POST /users/register with missing email,Missing email,HTTP 422 validation error
+TC-API-003,API-01,EP,P1,API,Existing user,POST /users/register with duplicate email,Duplicate email,HTTP 422 validation error
+TC-API-004,API-02,EP,P1,API,Registered user,POST /users/login with valid credentials,Valid email/pass,HTTP 200 with access_token and bearer type
+TC-API-005,API-02,EP,P1,API,None,POST /users/login with wrong password,Invalid pass,HTTP 401 Unauthorized
+TC-API-006,API-03,EP,P1,API,Valid JWT,GET /users/me with Bearer header,Valid token,HTTP 200 with matching user email
+TC-API-007,API-03,EP,P1,API,None,GET /users/me without Authorization header,No token,HTTP 401 Unauthorized
+TC-API-008,API-04,EP,P1,API,None,GET /products,page=1,HTTP 200 with data array and total > 0
+TC-API-009,API-04,EP,P1,API,None,GET /products/search?q=pliers,q="pliers",HTTP 200 with matching products
+TC-API-010,API-04,EP,P2,API,None,GET /products/search?q=xyznonexistent999,q="xyznonexistent999",HTTP 200 with empty data array
+TC-API-011,API-05,EP,P1,API,Valid product ID,GET /products/{productId},Valid ID,HTTP 200 with product details
+TC-API-012,API-05,EP,P1,API,None,GET /products/00000000000000000000000000,Invalid ID,HTTP 404 Requested item not found
+TC-API-013,API-06,EP,P2,API,None,GET /categories/tree,None,HTTP 200 non-empty categories array
+TC-API-014,API-06,EP,P2,API,None,GET /brands,None,HTTP 200 non-empty brands array
+TC-API-015,API-07,ST,P1,API,None,POST /carts to create new cart,{},HTTP 201 with cart id
+TC-API-016,API-07,ST,P1,API,Cart created,POST /carts/{id} with product_id and quantity=2,qty=2,HTTP 200 and GET /carts/{id} shows qty=2
+TC-API-017,API-07,ST,P1,API,Item in cart,PUT /carts/{id}/product/quantity to 4,qty=4,HTTP 200 and GET /carts/{id} shows qty=4
+TC-API-018,API-07,ST,P1,API,Item in cart,DELETE /carts/{id}/product/{productId},productId,HTTP 200/204 and item removed from GET /carts/{id}
+TC-API-019,API-07,ST,P1,API,Cart created,DELETE /carts/{id},cartId,HTTP 200/204 and subsequent GET returns 404
+TC-API-020,API-08,EP,P2,API,Valid JWT,POST /favorites with product_id,productId,HTTP 201 favorite created
+TC-API-021,API-08,EP,P2,API,None,POST /favorites without token,No token,HTTP 401 Unauthorized
+TC-API-022,API-08,ST,P2,API,Favorite created,DELETE /favorites/{id} with Bearer token,favoriteId,HTTP 200/204 and removed from GET /favorites
+TC-API-023,API-09,EP,P1,API,Valid JWT + cart,POST /invoices with billing & payment,Valid invoice JSON,HTTP 201 with invoice_number
+TC-API-024,API-09,EP,P1,API,Valid JWT + invoice,GET /invoices with Bearer token,Valid token,HTTP 200 containing user's invoice_number
+TC-API-025,API-09,EP,P1,API,None,GET /invoices without token,No token,HTTP 401 Unauthorized
+TC-API-026,API-10,DT,P1,API,User A has invoice; User B logged in,User B calls GET /invoices/{userA_invoiceId},User B token + User A ID,HTTP 403 or 404 (data isolated)
+TC-API-027,API-10,DT,P1,API,User A & User B exist,User B calls GET /users/{userA_id},User B token + User A ID,HTTP 403 or 404 (data isolated)
+TC-API-028,API-11,BVA,P1,API,None,POST /messages with 50-char message,msg length=50,HTTP 200/201 created
+TC-API-029,API-11,BVA,P2,API,None,POST /messages with 49-char message,msg length=49,HTTP 422 validation error
+TC-API-030,API-12,EP,P2,API,None,POST /payment/check with Cash on Delivery,payment_method,HTTP 200 Payment was successful
+TC-NFR-001,NFR-01,BVA,P2,UI,Cold browser context,Measure time to load / until product-name visible,N/A,Render completes in < 3000 ms
+TC-NFR-002,NFR-02,BVA,P2,API,None,Measure GET /products/search?q=pliers duration,q="pliers",Response < 1500 ms
+TC-NFR-003,NFR-06,EP,P2,UI,None,Run axe-core scan on / /auth/login /contact,3 pages,0 critical accessibility violations

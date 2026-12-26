@@ -12,3 +12,7 @@
 | A8 | Antigravity (Gemini) | `docs/prompts/03-architecture-and-data.md` | `05-adr/0001-framework.md` and `05-adr/0002-test-data-and-auth.md` | Verified 3 real options per ADR and enforced `.env` + dynamic API user seeding | 30 min |
 | A9 | Antigravity (Gemini) | `.github/agents/qa-reviewer.md` | `docs/06-compliance-review.md` (`DESIGN-R1`) | Mapped all P1 reqs and documented 4 out-of-scope API areas | 30 min |
 | A10 | Antigravity (Gemini) | `docs/prompts/02-srs-review.md` | `docs/07-qa-strategy.md` v2 + 8 `STRATEGY-R1` findings | Rejected unethical 500-VU load test on public demo; added measurable exit criteria | 40 min |
+| B1 | Antigravity (Gemini) | `docs/07-qa-strategy.md` | `docs/08-test-plan.md` | Aligned environments, suspension criteria, and schedule with Toolshop | 25 min |
+| B2 | Antigravity (Gemini) | `docs/prompts/04-test-design.md` | 5 Gherkin `.feature` files in `docs/09-acceptance/` (38 scenarios) | Added `@FR-`/`@API-`/`@NFR-` tags and exact verified error strings | 45 min |
+| B3 | Antigravity (Gemini) | `docs/prompts/04-test-design.md` | `docs/10-test-cases.csv` (85 test cases across EP, BVA, DT, ST) | Balanced UI + API cases and added two-user isolation cases | 60 min |
+| B4 | Antigravity (Gemini) | `docs/prompts/02-srs-review.md` | 16 `TC-R1` review findings (total 40 findings across all rounds) | Rejected out-of-scope fuzzing/admin tests; tightened BVA & assertions | 35 min |

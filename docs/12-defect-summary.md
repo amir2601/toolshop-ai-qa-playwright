@@ -2,13 +2,13 @@
 
 All defects below were directly observed during automated test execution and live exploratory testing on `practicesoftwaretesting.com`, `api.practicesoftwaretesting.com`, and `with-bugs.practicesoftwaretesting.com`.
 
-| Defect ID | Title | SRS ID | Severity | Environment | Status | Evidence |
+| Defect ID | Title | SRS ID | Severity | Environment | GitHub Issue | Evidence |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `DEF-01` | Backend `POST /messages` accepts `< 50`-char message despite UI enforcing 50-char minimum | `API-11`, `FR-ACC-07` | Medium | `api.practicesoftwaretesting.com` | Open | `TC-API-029` (`test.fail()`), `docs/evidence/contact-error.png` |
-| `DEF-02` | `POST /invoices/guest` documented in OpenAPI v5.0.0 returns `404 Not Found` | `FR-CHK-04`, `API-09` | High | `api.practicesoftwaretesting.com` | Open | `TC-CHK-005` (`test.fail()`), `docs/evidence/openapi.json` |
-| `DEF-03` | `/auth/login` password visibility toggle button fails WCAG `button-name` (critical) | `NFR-06` | High | `practicesoftwaretesting.com/auth/login` | Open | `TC-NFR-003` (`test.fail()`), `axe-core` scan |
-| `DEF-04` | Contact page fails to render `[data-test="first-name"]` form field on buggy build | `FR-ACC-06` | High | `with-bugs.practicesoftwaretesting.com/contact` | Open | `docs/evidence/defect-with-bugs-sort.png`, Playwright timeout log |
-| `DEF-05` | `POST /invoices` rejects valid `US` address (`Austin, Texas, 78701`) with `422` city/country mismatch | `FR-CHK-03`, `API-09` | Medium | `api.practicesoftwaretesting.com` | Open | `TC-API-023` failure log (`task-289`, `task-294`, `task-299`) |
+| `DEF-01` | Backend `POST /messages` accepts `< 50`-char message despite UI enforcing 50-char minimum | `API-11`, `FR-ACC-07` | Medium | `api.practicesoftwaretesting.com` | [#4](https://github.com/amir2601/toolshop-ai-qa-playwright/issues/4) | `TC-API-029` (`test.fail()`), `docs/evidence/contact-error.png` |
+| `DEF-02` | `POST /invoices/guest` documented in OpenAPI v5.0.0 returns `404 Not Found` | `FR-CHK-04`, `API-09` | High | `api.practicesoftwaretesting.com` | [#5](https://github.com/amir2601/toolshop-ai-qa-playwright/issues/5) | `TC-CHK-005` (`test.fail()`), `docs/evidence/openapi.json` |
+| `DEF-03` | `/auth/login` password visibility toggle button fails WCAG `button-name` (critical) | `NFR-06` | High | `practicesoftwaretesting.com/auth/login` | [#1](https://github.com/amir2601/toolshop-ai-qa-playwright/issues/1) | `TC-NFR-003` (`test.fail()`), `axe-core` scan |
+| `DEF-04` | Contact page fails to render `[data-test="first-name"]` form field on buggy build | `FR-ACC-06` | High | `with-bugs.practicesoftwaretesting.com/contact` | [#2](https://github.com/amir2601/toolshop-ai-qa-playwright/issues/2) | `docs/evidence/defect-with-bugs-sort.png`, Playwright timeout log |
+| `DEF-05` | `POST /invoices` rejects valid `US` address (`Austin, Texas, 78701`) with `422` city/country mismatch | `FR-CHK-03`, `API-09` | Medium | `api.practicesoftwaretesting.com` | [#3](https://github.com/amir2601/toolshop-ai-qa-playwright/issues/3) | `TC-API-023` failure log (`task-289`, `task-294`, `task-299`) |
 
 ---
 

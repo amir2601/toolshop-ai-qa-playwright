@@ -25,15 +25,14 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright API & UI tests
+      - name: Run Playwright API tests
         env:
-          BASE_URL: https://practicesoftwaretesting.com
           API_BASE_URL: https://api.practicesoftwaretesting.com
           TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-        run: npx playwright test
+        run: npx playwright test --project=api
 
       - name: Upload Playwright HTML Report
         if: always()

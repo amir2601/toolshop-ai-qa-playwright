@@ -45,4 +45,4 @@
   ```
 
 ## Demo Video
-- **5-Minute Walkthrough Video:** `[Insert Loom / Google Drive / YouTube Link Here]`
+- **5-Minute Walkthrough Video:** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1erRWrw6lcBoxEz7f35eV40r_m0Nm3iVh/view?usp=sharing)

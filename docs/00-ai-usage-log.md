@@ -17,3 +17,5 @@
 | B3 | Antigravity (Gemini) | `docs/prompts/04-test-design.md` | `docs/10-test-cases.csv` (85 test cases across EP, BVA, DT, ST) | Balanced UI + API cases and added two-user isolation cases | 60 min |
 | B4 | Antigravity (Gemini) | `docs/prompts/02-srs-review.md` | 16 `TC-R1` review findings (total 40 findings across all rounds) | Rejected out-of-scope fuzzing/admin tests; tightened BVA & assertions | 35 min |
 | B5 | Antigravity (Gemini) | `docs/prompts/05-automation.md` | `playwright.config.js`, `src/api/ToolshopApi.js`, 7 POM classes in `src/pages/`, `src/fixtures/auth.setup.js` | Verified every `[data-test]` locator against live Toolshop DOM | 60 min |
+| B6 | Antigravity (Gemini) | `docs/prompts/05-automation.md` | 4 API spec files (33 tests) + 5 UI spec files (41 tests) incl. E2E, data isolation, axe-core | Fixed `house_number` in Register/Checkout, cart badge sync, and tagged 3 real app defects with `test.fail()` | 90 min |
+| B7 | Antigravity (Gemini) | `docs/08-test-plan.md` | `.github/workflows/tests.yml` | Configured `ubuntu-latest`, Node 20, 3 browsers, GitHub Secrets, and HTML report artifact | 15 min |

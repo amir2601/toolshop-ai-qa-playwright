@@ -1,9 +1,10 @@
-# Toolshop — Software Requirements Specification v1.0
+# Toolshop — Software Requirements Specification v1.1
 
 ## Change History
 | Version | Date | Change | Source |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-26 | Initial SRS drafted from live Toolshop exploration and OpenAPI v5.0.0 spec | `docs/evidence/feature-inventory.md`, `docs/evidence/openapi.json` |
+| 1.1 | 2026-12-26 | Applied SRS-R1 review decisions: clarified DOB format, cart creation vs add, payment options `[verify]`, `DELETE /carts/{cartId}`, `PUT/PATCH` profile, and `NFR-01` timing measure | `docs/00-ai-review-log.md` (SRS-R1) |
 
 ## 1. Introduction
 ### 1.1 Purpose
@@ -38,10 +39,10 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 ### 3.1 Area 1: Authentication & Registration (`AUTH`)
 | ID | Requirement | Priority | Acceptance Criteria | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-AUTH-01 | User registration with valid details | P1 | Submitting valid first name, last name, DOB, address, phone, unique email, and valid password returns HTTP `201` and redirects to `/auth/login`. | Screen: Register, API: `POST /users/register` |
+| FR-AUTH-01 | User registration with valid details | P1 | Submitting valid first name, last name, DOB (`YYYY-MM-DD`), address, phone, unique email, and valid password returns HTTP `201` and redirects to `/auth/login`. | Screen: Register, API: `POST /users/register` |
 | FR-AUTH-02 | Duplicate email registration rejected | P1 | Registering with an already existing email returns HTTP `422` and displays a validation error message without creating a duplicate account. | API: `POST /users/register`, Assumption `[verify]` |
 | FR-AUTH-03 | Registration required-field validation | P1 | Submitting the registration form with empty required fields blocks submission and displays field-level error messages. | Screen: Register `[verify]` |
-| FR-AUTH-04 | Password policy enforcement on registration | P2 | Submitting a password shorter than 8 characters or missing required complexity fails validation with an explicit password error message. | Assumption `[verify]` |
+| FR-AUTH-04 | Password policy enforcement on registration | P2 | Submitting a weak password that violates Toolshop's password policy fails validation with an explicit password error message. | Assumption `[verify]` |
 | FR-AUTH-05 | Valid customer login | P1 | Entering registered email and password and clicking `[data-test="login-submit"]` returns HTTP `200` with `access_token` and navigates to `/account`. | Screen: Login, API: `POST /users/login` |
 | FR-AUTH-06 | Invalid credentials login rejected | P1 | Entering wrong email or password displays `[data-test="login-error"]` with text `"Invalid email or password"` and returns HTTP `401`. | Screen: Login (`docs/evidence/login-error.png`) |
 | FR-AUTH-07 | Empty login fields validation | P2 | Clicking login with empty email or password displays required-field validation errors and does not issue an authenticated session. | Screen: Login `[verify]` |
@@ -52,7 +53,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 ### 3.2 Area 2: Product Catalog, Search, Filter & Sort (`CAT`)
 | ID | Requirement | Priority | Acceptance Criteria | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-CAT-01 | Display paginated product catalog on home page | P1 | Loading `/` renders at least 1 product card with `[data-test="product-name"]` and price, fetched from `GET /products`. | Screen: Home, API: `GET /products` |
+| FR-CAT-01 | Display paginated product catalog on home page | P1 | Loading `/` renders paginated product cards (9 per page `[verify]`) with `[data-test="product-name"]` and price, fetched from `GET /products`. | Screen: Home, API: `GET /products` |
 | FR-CAT-02 | Keyword product search | P1 | Entering `"Pliers"` in `[data-test="search-query"]` and clicking `[data-test="search-submit"]` displays only products matching `"Pliers"` in their name/description. | Screen: Home, API: `GET /products/search` |
 | FR-CAT-03 | Empty / no-match search result handling | P2 | Searching for `"xyznonexistent999"` displays 0 product cards and a `"There are no products found."` message. | Screen: Home `[verify]` |
 | FR-CAT-04 | Reset search filter | P2 | Clicking `[data-test="search-reset"]` clears the search input and restores the full default product list. | Screen: Home |
@@ -74,7 +75,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 ### 3.4 Area 4: Shopping Cart (`CART`)
 | ID | Requirement | Priority | Acceptance Criteria | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-CART-01 | Add product to cart | P1 | Clicking `[data-test="add-to-cart"]` calls `POST /carts` / `POST /carts/{id}`, increments the navbar cart badge count, and shows a confirmation toast. | Screen: Product Detail, API: `POST /carts/{id}` |
+| FR-CART-01 | Add product to cart | P1 | Clicking `[data-test="add-to-cart"]` creates a cart (`POST /carts`) if none exists, then adds the item (`POST /carts/{id}`), increments the navbar cart badge, and shows a confirmation toast. | Screen: Product Detail, API: `POST /carts`, `POST /carts/{id}` |
 | FR-CART-02 | View cart line items and total | P1 | Navigating to `/checkout` displays each added item's title, quantity, unit price, line total, and overall cart total. | API: `GET /carts/{cartId}` `[verify]` |
 | FR-CART-03 | Update item quantity in cart | P1 | Changing an item's quantity in the cart calls `PUT /carts/{cartId}/product/quantity` and recalculates line and cart totals. | API: `PUT /carts/{cartId}/product/quantity` |
 | FR-CART-04 | Remove item from cart | P1 | Clicking the remove button for an item calls `DELETE /carts/{cartId}/product/{productId}` and removes the row from the cart. | API: `DELETE /carts/{cartId}/product/{productId}` |
@@ -85,7 +86,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 | :--- | :--- | :--- | :--- | :--- |
 | FR-CHK-01 | Checkout step 1 — cart review & sign-in prompt | P1 | Authenticated users can proceed past Sign In step; guests are prompted to sign in, register, or continue as guest. | API: `POST /invoices/guest` `[verify]` |
 | FR-CHK-02 | Checkout billing address validation | P1 | Submitting billing address with missing required fields (street, city, country, postal code) blocks progression to payment. | Assumption `[verify]` |
-| FR-CHK-03 | Complete checkout with valid payment | P1 | Selecting a payment method (e.g., Bank Transfer / Cash on Delivery) and confirming calls `POST /payment/check` and `POST /invoices`, displaying an invoice number. | API: `POST /payment/check`, `POST /invoices` |
+| FR-CHK-03 | Complete checkout with valid payment | P1 | Selecting a payment method (e.g., Bank Transfer / Cash on Delivery `[verify]`) and confirming calls `POST /payment/check` and `POST /invoices`, displaying an invoice number. | API: `POST /payment/check`, `POST /invoices` |
 | FR-CHK-04 | Guest checkout creates guest invoice | P2 | Completing checkout as a guest calls `POST /invoices/guest` and returns HTTP `201` with an invoice number. | API: `POST /invoices/guest` |
 | FR-CHK-05 | Download invoice PDF | P2 | Requesting invoice PDF calls `GET /invoices/{invoice_number}/download-pdf` and returns a valid PDF binary response. | API: `GET /invoices/{invoice_number}/download-pdf` |
 
@@ -96,7 +97,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 | FR-ACC-02 | Guest cannot add favorites | P2 | Unauthenticated user clicking `[data-test="add-to-favorites"]` receives an unauthorized error message (`"Unauthorized, can not add product to your favorite list."`). | API: `POST /favorites` `[verify]` |
 | FR-ACC-03 | Remove product from favorites | P2 | Removing a favorite on `/account/favorites` calls `DELETE /favorites/{favoriteId}` and removes it from the list. | API: `DELETE /favorites/{favoriteId}` |
 | FR-ACC-04 | View customer order history (invoices) | P1 | Navigating to `/account/invoices` calls `GET /invoices` and lists only the logged-in customer's invoices. | API: `GET /invoices` |
-| FR-ACC-05 | Customer profile update | P2 | Updating profile fields on `/account/profile` calls `PUT /users/{userId}` and persists changes across page reload. | API: `PUT /users/{userId}` |
+| FR-ACC-05 | Customer profile update | P2 | Updating profile fields on `/account/profile` calls `PUT` or `PATCH /users/{userId}` and persists changes across page reload. | API: `PUT/PATCH /users/{userId}` |
 | FR-ACC-06 | Submit contact form with valid data | P1 | Filling first name, last name, email, subject, and a message >= 50 characters on `/contact` and clicking `[data-test="contact-submit"]` returns HTTP `200`/`201` and shows a success confirmation. | Screen: Contact, API: `POST /messages` |
 | FR-ACC-07 | Contact form message minimum length validation | P2 | Submitting `/contact` with a message shorter than 50 characters displays a validation error and does not submit. | Screen: Contact `[verify]` |
 
@@ -111,10 +112,10 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 | API-04 | `GET /products` & `GET /products/search` | P1 | Returns `200` with `data` array and pagination metadata; `?q=<term>` filters results by term. | `openapi.json` |
 | API-05 | `GET /products/{productId}` | P1 | Valid ID returns `200` with product object; nonexistent ID returns `404`. | `openapi.json` |
 | API-06 | `GET /categories/tree` & `GET /brands` | P2 | Returns `200` with array of categories/brands. | `openapi.json` |
-| API-07 | Cart lifecycle (`POST /carts`, `POST /carts/{id}`, `GET`, `PUT`, `DELETE`) | P1 | Creating cart returns `201` with `id`; adding/updating/deleting items reflects accurately in `GET /carts/{cartId}`. | `openapi.json` |
+| API-07 | Cart lifecycle (`POST /carts`, `POST /carts/{id}`, `GET`, `PUT`, `DELETE`) | P1 | Creating cart returns `201` with `id`; adding/updating/deleting items reflects in `GET /carts/{cartId}`; `DELETE /carts/{cartId}` cleans up the cart. | `openapi.json` |
 | API-08 | `POST /favorites` & `DELETE /favorites/{id}` | P2 | Authenticated request returns `201` / `200` or `204`; unauthenticated request returns `401`. | `openapi.json` |
 | API-09 | `POST /invoices` & `GET /invoices` | P1 | Authenticated user creating invoice returns `201` with `invoice_number`; `GET /invoices` returns only that user's invoices. | `openapi.json` |
-| API-10 | Data isolation on `GET /invoices/{invoiceId}` & `GET /users/{userId}` | P1 | User A requesting User B's invoice or user record returns `403` or `404` (never `200` with User B's data). | `openapi.json` `[verify]` |
+| API-10 | Data isolation on `GET /invoices/{invoiceId}`, `GET /favorites/{favoriteId}`, & `GET /users/{userId}` | P1 | User A requesting User B's invoice, favorite, or user record returns `403` or `404` (never `200` with User B's data). | `openapi.json` `[verify]` |
 | API-11 | `POST /messages` contact endpoint | P1 | Valid contact payload returns `200`/`201`; invalid email or short message returns `422`. | `openapi.json` |
 | API-12 | `POST /payment/check` | P2 | Valid payment check payload returns `200` with payment status message. | `openapi.json` |
 
@@ -123,7 +124,7 @@ This Software Requirements Specification (SRS) defines the functional, API, and 
 ## 5. Non-Functional Requirements
 | ID | Category | Requirement | Measure |
 | :--- | :--- | :--- | :--- |
-| NFR-01 | Performance | Home catalog page load | `GET /products` and initial catalog render complete in under `3.0 seconds` on desktop broadband. |
+| NFR-01 | Performance | Home catalog page load | Navigating to `/` renders `[data-test="product-name"]` in under `3000 ms` measured via Playwright timing. |
 | NFR-02 | Performance | Search API response time | `GET /products/search?q=pliers` responds with HTTP `200` in under `1500 ms`. |
 | NFR-03 | Security | Password masking | Password inputs on `/auth/login` and `/auth/register` use `type="password"` so characters are masked. |
 | NFR-04 | Security | Auth token protection | Unauthenticated requests to `/users/me`, `/favorites`, and `/invoices` return HTTP `401`. |

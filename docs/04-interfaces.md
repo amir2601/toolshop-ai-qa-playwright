@@ -1,0 +1,22 @@
+# Interfaces & Integration Points — Toolshop
+
+All interfaces below are verified against `docs/evidence/openapi.json` (Toolshop API v5.0.0).
+
+| IF ID | Endpoint / Interface | Method | Auth | Request Payload / Params | Success Response | Error Cases | Contract Test | SRS ID(s) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `IF-01` | `/users/register` | `POST` | None | `{ first_name, last_name, address:{street,city,state,country,postal_code}, phone, dob, email, password }` | `201` User JSON (`id`, `email`) | `422` Duplicate email / invalid fields | Schema check on `id`, `email`; `422` on duplicate | `FR-AUTH-01`, `FR-AUTH-02`, `API-01` |
+| `IF-02` | `/users/login` | `POST` | None | `{ email, password }` | `200` `{ access_token, token_type, expires_in }` | `401` `{ error: "Unauthorized" }` | Verify JWT string & `expires_in > 0` | `FR-AUTH-05`, `FR-AUTH-06`, `API-02` |
+| `IF-03` | `/users/me` | `GET` | Bearer | Header: `Authorization: Bearer <jwt>` | `200` Current user object | `401` Missing/expired token | Verify `email` matches logged-in user; `401` without token | `API-03`, `NFR-04` |
+| `IF-04` | `/users/logout` | `GET` | Bearer | Header: `Authorization: Bearer <jwt>` | `200` `{ message: "Successfully logged out" }` | `401` Invalid token | Call `/users/me` after logout -> `401` | `FR-AUTH-09` |
+| `IF-05` | `/users/{userId}` | `GET`/`PUT`/`PATCH` | Bearer | Path `userId`; body fields for update | `200` User / `{ success: true }` | `401`/`403`/`404` | Cross-user `GET` returns `403`/`404` | `FR-ACC-05`, `API-10`, `NFR-05` |
+| `IF-06` | `/products` | `GET` | None | Query: `page`, `by_category`, `by_brand`, `sort`, `between` | `200` `{ data: [...], current_page, total }` | `422` Invalid filter format | Assert `data` is array and items have `id`, `name`, `price` | `FR-CAT-01`, `FR-CAT-05`..`07`, `API-04` |
+| `IF-07` | `/products/search` | `GET` | None | Query: `q=<keyword>`, `page` | `200` `{ data: [...] }` | `422` Missing `q` | Assert returned product names/descriptions match `q` | `FR-CAT-02`, `FR-CAT-03`, `API-04` |
+| `IF-08` | `/products/{productId}` | `GET` | None | Path: `productId` | `200` Product object with `category`, `brand`, `product_image` | `404` Unknown ID | Assert `200` for valid ID and `404` for invalid ID | `FR-PROD-01`, `API-05` |
+| `IF-09` | `/products/{productId}/specs` | `GET` | None | Path: `productId` | `200` Array of `{ id, name, value, unit }` | `404` Unknown product | Assert array response & field types | `FR-PROD-02` |
+| `IF-10` | `/categories/tree` & `/brands` | `GET` | None | Optional `by_category_slug` | `200` Array of categories/brands | `500` unexpected | Assert non-empty array with `id`, `name`, `slug` | `FR-CAT-05`, `FR-CAT-06`, `API-06` |
+| `IF-11` | `/carts` & `/carts/{id}` | `POST` | None | `POST /carts` (`{}`); `POST /carts/{id}` (`{ product_id, quantity }`) | `201` `{ id }` / `200` `{ result: "item added or updated" }` | `404` Unknown cart/product | Create cart -> add item -> `GET /carts/{id}` shows item | `FR-CART-01`, `API-07` |
+| `IF-12` | `/carts/{cartId}/product/quantity` & `DELETE` | `PUT` / `DELETE` | None | `{ product_id, quantity }` | `200` `{ result: ... }` | `404` / `422` | Update qty -> verify in `GET`; delete item -> verify removed | `FR-CART-03`, `FR-CART-04`, `API-07` |
+| `IF-13` | `/favorites` & `/favorites/{id}` | `GET`/`POST`/`DELETE` | Bearer | `POST`: `{ product_id }` | `200`/`201`/`204` | `401` Unauthenticated; `422` invalid product | Auth add -> list -> delete; guest `POST` -> `401` | `FR-ACC-01`..`03`, `API-08`, `API-10` |
+| `IF-14` | `/payment/check` | `POST` | None/Bearer | `{ payment_method, payment_details }` | `200` `{ message: "Payment was successful" }` | `422` Missing method | Assert `200` with valid method payload | `FR-CHK-03`, `API-12` |
+| `IF-15` | `/invoices` & `/invoices/guest` | `GET`/`POST` | Bearer / None | `{ billing_street, billing_city, ..., payment_method, cart_id }` | `201` `{ id, invoice_number }` / `200` list | `401` (auth `/invoices`), `422` | Create invoice -> `GET /invoices` contains `invoice_number` | `FR-CHK-03`, `FR-CHK-04`, `FR-ACC-04`, `API-09` |
+| `IF-16` | `/messages` | `POST` | None/Bearer | `{ first_name, last_name, email, subject, message }` | `200`/`201` Created message object | `422` Message `< 50` chars or bad email | Valid submit -> `200`/`201`; short message -> `422` | `FR-ACC-06`, `FR-ACC-07`, `API-11` |

@@ -41,6 +41,7 @@ class HomePage {
       this.page.waitForResponse((r) => r.url().includes('/products') && r.status() === 200),
       this.sortSelect.selectOption(value),
     ]);
+    await this.page.waitForTimeout(500);
   }
 
   async clickFirstProduct() {

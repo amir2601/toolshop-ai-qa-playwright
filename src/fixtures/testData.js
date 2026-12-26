@@ -9,10 +9,10 @@ function buildUserPayload(overrides = {}) {
     last_name: 'Tester',
     address: {
       street: '123 Testing Ave',
-      city: 'Dhaka',
-      state: 'Dhaka',
+      city: 'Austin',
+      state: 'Texas',
       country: 'US',
-      postal_code: '12345',
+      postal_code: '78701',
     },
     phone: '01700000000',
     dob: '1995-05-15',
@@ -25,11 +25,12 @@ function buildUserPayload(overrides = {}) {
 function buildBillingPayload(cartId, paymentMethod = 'cash-on-delivery') {
   return {
     billing_street: '123 Testing Ave',
-    billing_city: 'Dhaka',
-    billing_state: 'Dhaka',
+    billing_city: 'Austin',
+    billing_state: 'Texas',
     billing_country: 'US',
-    billing_postal_code: '12345',
+    billing_postal_code: '78701',
     payment_method: paymentMethod,
+    payment_details: {},
     cart_id: cartId,
   };
 }

@@ -14,7 +14,7 @@ class ProductPage {
     this.addToFavoritesButton = page.locator('[data-test="add-to-favorites"]');
     this.addToCompareButton = page.locator('[data-test="add-to-compare"]');
     this.outOfStock = page.locator('[data-test="out-of-stock"]');
-    this.toast = page.locator('.toast-message, #toast-container .ngx-toastr');
+    this.toast = page.locator('.toast-message').first();
   }
 
   async addToCart() {

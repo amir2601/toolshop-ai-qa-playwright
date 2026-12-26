@@ -10,6 +10,7 @@ class CheckoutPage {
     this.proceedStep2 = page.locator('[data-test="proceed-2"]');
     this.proceedStep3 = page.locator('[data-test="proceed-3"]');
     this.street = page.locator('[data-test="street"]');
+    this.houseNumber = page.getByRole('textbox', { name: 'House number' });
     this.city = page.locator('[data-test="city"]');
     this.state = page.locator('[data-test="state"]');
     this.country = page.locator('[data-test="country"]');

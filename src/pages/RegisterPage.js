@@ -5,6 +5,7 @@ class RegisterPage {
     this.lastName = page.locator('[data-test="last-name"]');
     this.dob = page.locator('[data-test="dob"]');
     this.street = page.locator('[data-test="street"]');
+    this.houseNumber = page.locator('[data-test="house_number"]');
     this.postalCode = page.locator('[data-test="postal_code"]');
     this.city = page.locator('[data-test="city"]');
     this.state = page.locator('[data-test="state"]');
@@ -26,6 +27,7 @@ class RegisterPage {
     await this.lastName.fill(user.last_name);
     await this.dob.fill(user.dob);
     await this.street.fill(user.address.street);
+    await this.houseNumber.fill('10');
     await this.postalCode.fill(user.address.postal_code);
     await this.city.fill(user.address.city);
     await this.state.fill(user.address.state);
